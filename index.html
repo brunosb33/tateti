@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tatetí</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    color: #222;
+  }
+
+  h1 {
+    margin-bottom: 8px;
+  }
+
+  #estado {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    min-height: 1.5em;
+    font-weight: bold;
+  }
+
+  #tablero {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    grid-template-rows: repeat(3, 100px);
+    gap: 6px;
+    background: #222;
+    padding: 6px;
+    border-radius: 8px;
+  }
+
+  .celda {
+    background: #fff;
+    font-size: 3rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .celda.x { color: #2563eb; }
+  .celda.o { color: #dc2626; }
+
+  .celda:hover:empty {
+    background: #eee;
+  }
+
+  #reiniciar {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 1rem;
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    background: #222;
+    color: #fff;
+  }
+
+  #reiniciar:hover {
+    background: #444;
+  }
+
+  #logo {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-image: url('logo.jpg');
+    background-size: 448px 112px;
+    background-position: -62.4px -25.28px;
+    background-repeat: no-repeat;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+</style>
+</head>
+<body>
+
+  <div id="logo"></div>
+
+  <h1>Tatetí</h1>
+  <div id="estado">Turno de: X</div>
+
+  <div id="tablero"></div>
+
+  <button id="reiniciar">Reiniciar</button>
+
+  <script>
+    const tableroEl = document.getElementById('tablero');
+    const estadoEl = document.getElementById('estado');
+    const reiniciarEl = document.getElementById('reiniciar');
+
+    let celdas = Array(9).fill('');
+    let turno = 'X';
+    let terminado = false;
+
+    const combinaciones = [
+      [0,1,2], [3,4,5], [6,7,8],
+      [0,3,6], [1,4,7], [2,5,8],
+      [0,4,8], [2,4,6]
+    ];
+
+    function crearTablero() {
+      tableroEl.innerHTML = '';
+      celdas.forEach((valor, i) => {
+        const div = document.createElement('div');
+        div.className = 'celda';
+        div.dataset.index = i;
+        div.textContent = valor;
+        if (valor === 'X') div.classList.add('x');
+        if (valor === 'O') div.classList.add('o');
+        div.addEventListener('click', () => jugar(i));
+        tableroEl.appendChild(div);
+      });
+    }
+
+    function jugar(i) {
+      if (terminado || celdas[i] !== '') return;
+
+      celdas[i] = turno;
+      crearTablero();
+
+      const ganador = revisarGanador();
+      if (ganador) {
+        estadoEl.textContent = `¡Ganó ${ganador}!`;
+        terminado = true;
+        return;
+      }
+
+      if (celdas.every(c => c !== '')) {
+        estadoEl.textContent = 'Empate';
+        terminado = true;
+        return;
+      }
+
+      turno = turno === 'X' ? 'O' : 'X';
+      estadoEl.textContent = `Turno de: ${turno}`;
+    }
+
+    function revisarGanador() {
+      for (const [a, b, c] of combinaciones) {
+        if (celdas[a] && celdas[a] === celdas[b] && celdas[a] === celdas[c]) {
+          return celdas[a];
+        }
+      }
+      return null;
+    }
+
+    function reiniciar() {
+      celdas = Array(9).fill('');
+      turno = 'X';
+      terminado = false;
+      estadoEl.textContent = `Turno de: ${turno}`;
+      crearTablero();
+    }
+
+    reiniciarEl.addEventListener('click', reiniciar);
+
+    crearTablero();
+  </script>
+
+</body>
+</html>
